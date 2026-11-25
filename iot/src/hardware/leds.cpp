@@ -10,16 +10,16 @@ void ledsInit() {
     ledsAllOff();
 }
 
-void openLed(int pin) {
+void turnOnLed(int pin) {
     digitalWrite(pin, HIGH);
 }
 
-void closeLed(int pin) {
+void turnOffLed(int pin) {
     digitalWrite(pin, LOW);
 }
 
 void ledsAllOff() {
-    closeLed(PIN_LED_GREEN);
-    closeLed(PIN_LED_RED);
-    closeLed(PIN_LED_BLUE);
+    turnOffLed(PIN_LED_GREEN);
+    turnOffLed(PIN_LED_RED);
+    turnOffLed(PIN_LED_BLUE);
 }

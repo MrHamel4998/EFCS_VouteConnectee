@@ -2,7 +2,7 @@
 
 void ledsInit();
 
-void openLed(int pin);
-void closeLed(int pin);
+void turnOnLed(int pin);
+void turnOffLed(int pin);
 
 void ledsAllOff();
