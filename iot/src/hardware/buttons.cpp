@@ -8,16 +8,19 @@
 ButtonState buttonA;
 ButtonState buttonB;
 
+bool buttonAPressed = false;
+bool buttonBPressed = false;
+
 void buttonsInit()
 {
-    pinMode(PIN_BUTTON_A, INPUT_PULLUP);
-    pinMode(PIN_BUTTON_B, INPUT_PULLUP);
+    pinMode(BUTTON_A_PIN, INPUT_PULLUP);
+    pinMode(BUTTON_B_PIN, INPUT_PULLUP);
 }
-
+ 
 void buttonsUpdate()
 {
-    getButtonPressType(PIN_BUTTON_A, buttonA);
-    getButtonPressType(PIN_BUTTON_B, buttonB);
+    buttonAPressed = isButtonPressed(BUTTON_A_PIN, buttonA);
+    buttonBPressed = isButtonPressed(BUTTON_B_PIN, buttonB);
 }
 
 bool isButtonPressed(int pin, ButtonState &button)
@@ -33,12 +36,12 @@ bool isButtonPressed(int pin, ButtonState &button)
     else if (button.pressed)
     {
         button.pressed = false;
-
+ 
         if (millis() - button.pressStart >= BUTTON_DEBOUNCE_TIME)
         {
             return true;
         }
     }
-
+ 
     return false;
 }

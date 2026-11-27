@@ -5,6 +5,7 @@
 #include "hardware/servo.h"
 
 void setup() {
+    Serial.begin(9600);
     buttonsInit();
     ledsInit();
     servoInit();
