@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <ESP32Servo.h>
 #include "hardware/servo.h"
 #include "config.h"
 
