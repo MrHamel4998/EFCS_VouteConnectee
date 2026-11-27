@@ -11,7 +11,7 @@ void displayInit()
     display.clear();
 }
 
-void updateDisplayCode(int code[], int currentDigit)
+void displayCodeUpdate(int code[], int currentDigit)
 {
     uint8_t segments[4];
 

@@ -14,7 +14,7 @@ void servoInit()
     servoMoving = false;
 }
 
-void updateServo()
+void servoUpdate()
 {
     if (servoMoving && millis() - servoStartTime >= SERVO_DURATION)
     {
@@ -23,14 +23,14 @@ void updateServo()
     }
 }
 
-void openServo()
+void servoOpen()
 {
     servo.write(SERVO_OPEN_ANGLE);
     servoStartTime = millis();
     servoMoving = true;
 }
 
-void closeServo()
+void servoClose()
 {
     servo.write(SERVO_CLOSE_ANGLE);
     servoStartTime = millis();

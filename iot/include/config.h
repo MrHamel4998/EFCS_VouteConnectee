@@ -18,3 +18,8 @@
 #define CLK_PIN 0
 #define DIO_PIN 0
 #define BRIGHTNESS 20
+
+// Boutons
+#define BUTTON_A_PIN 0
+#define BUTTON_B_PIN 0
+#define BUTTON_DEBOUNCE_TIME 30

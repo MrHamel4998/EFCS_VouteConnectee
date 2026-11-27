@@ -1,8 +1,8 @@
 #pragma once
 
 void servoInit();
-void updateServo();
+void servoUpdate();
 
-void openServo();
-void closeServo();
+void servoOpen();
+void servoClose();
 bool isServoMoving();

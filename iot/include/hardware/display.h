@@ -2,7 +2,7 @@
 
 void displayInit();
 
-void updateDisplayCode(int code[], int currentDigit);
+void displayCodeUpdate(int code[], int currentDigit);
 
 void displayClear();
 void displayShowBlank();
