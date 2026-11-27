@@ -1,6 +1,15 @@
 // LEDs
 // ESP32 GPIO ---> résistance –--> patte longue de la LED
 // ESP32 GND ---> patte courte de la LED
-#define PIN_LED_GREEN 1
-#define PIN_LED_RED 2
-#define PIN_LED_BLUE 3
+#define PIN_LED_GREEN 0
+#define PIN_LED_RED 0
+#define PIN_LED_BLUE 0
+
+// Servo moteur
+// ESP32 5V ---> Fil rouge (+)
+// ESP32 GND ---> Fil brun (-)
+#define SERVO_PIN 0
+#define SERVO_DURATION 333
+#define SERVO_STOP_ANGLE 90
+#define SERVO_OPEN_ANGLE 0
+#define SERVO_CLOSE_ANGLE 180
