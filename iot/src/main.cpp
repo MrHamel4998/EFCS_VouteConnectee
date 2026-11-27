@@ -3,6 +3,7 @@
 #include "hardware/display.h"
 #include "hardware/leds.h"
 #include "hardware/servo.h"
+#include "hardware/matrix.h"
 
 void setup() {
     Serial.begin(9600);
@@ -10,9 +11,11 @@ void setup() {
     ledsInit();
     servoInit();
     displayInit();
+    matrixInit();
 }
 
 void loop() {
     buttonsUpdate();
     servoUpdate();
+    matrixUpdate();
 }

@@ -20,6 +20,12 @@
 #define BRIGHTNESS 20
 
 // Boutons
-#define BUTTON_A_PIN 0
-#define BUTTON_B_PIN 0
+#define BUTTON_A_PIN 25
+#define BUTTON_B_PIN 26
 #define BUTTON_DEBOUNCE_TIME 30
+
+// Matrix 8x8 WS2812B
+#define MATRIX_PIN 27
+#define MATRIX_BRIGHTNESS 20
+#define MATRIX_BLINK_INTERVAL 300
+#define MATRIX_BLINK_COUNT 3
