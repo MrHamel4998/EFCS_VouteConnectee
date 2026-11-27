@@ -3,6 +3,7 @@
 void setup() {
     ledsInit();
     servoInit();
+    displayInit();
 }
 
 void loop() {

@@ -13,3 +13,8 @@
 #define SERVO_STOP_ANGLE 90
 #define SERVO_OPEN_ANGLE 0
 #define SERVO_CLOSE_ANGLE 180
+
+// Écran TM1637
+#define CLK_PIN 0
+#define DIO_PIN 0
+#define BRIGHTNESS 20
