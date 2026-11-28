@@ -1,5 +1,62 @@
-import { Stack } from "expo-router";
+import { useEffect } from "react";
+import { View, ActivityIndicator } from "react-native";
+import { Stack, router, useSegments } from "expo-router";
+// ActionSheetProvider : https://github.com/expo/react-native-action-sheet
+import { ActionSheetProvider } from "@expo/react-native-action-sheet";
+import { AuthContextProvider } from "@/contexts/AuthContext";
+import { useAuth } from "@/hooks/useAuth";
+
+function MainLayout() {
+  const { isAuthenticated } = useAuth();
+  // Segments de la route courante
+  // https://docs.expo.dev/versions/latest/sdk/router/#usesegments
+  const segments = useSegments();
+
+  // Règles de routage selon l'état authentifié
+  useEffect(() => {
+    // 1. Statut inconnu : on ne fait rien
+    if (isAuthenticated === undefined) {
+      return;
+    }
+
+    const inAuthGroup = segments[0] === "(auth)";
+    const inLoginOrSignup = segments[0] === "login" || segments[0] === "signup";
+
+    if (isAuthenticated && !inAuthGroup) {
+      // 2. Connecté hors de la partie authentifiée : vers les coffres
+      router.replace("/coffres");
+    } else if (!isAuthenticated && !inLoginOrSignup) {
+      // 3. Pas connecté : toute l'application est protégée, vers la connexion
+      router.replace("/login");
+    }
+  }, [isAuthenticated]);
+
+  // Statut inconnu : indicateur de chargement
+  if (isAuthenticated === undefined) {
+    return (
+      <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
+        {/* https://reactnative.dev/docs/activityindicator */}
+        <ActivityIndicator size="large" />
+      </View>
+    );
+  }
+
+  return (
+    <Stack>
+      <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="login" options={{ title: "Connexion" }} />
+      <Stack.Screen name="signup" options={{ title: "Créer un compte" }} />
+      <Stack.Screen name="(auth)/coffres" options={{ title: "Coffres" }} />
+    </Stack>
+  );
+}
 
 export default function RootLayout() {
-  return <Stack />;
+  return (
+    <ActionSheetProvider>
+      <AuthContextProvider>
+        <MainLayout />
+      </AuthContextProvider>
+    </ActionSheetProvider>
+  );
 }
