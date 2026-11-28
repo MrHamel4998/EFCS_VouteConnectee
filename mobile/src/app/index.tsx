@@ -1,9 +1,11 @@
-import { Text, View, StyleSheet } from "react-native";
+import { View, ActivityIndicator, StyleSheet } from "react-native";
 
+// Route de départ : le layout redirige aussitôt vers /coffres ou /login
 export default function Index() {
   return (
     <View style={styles.container}>
-      <Text>Edit src/app/index.tsx to edit this screen.</Text>
+      {/* https://reactnative.dev/docs/activityindicator */}
+      <ActivityIndicator size="large" />
     </View>
   );
 }

@@ -26,6 +26,13 @@
     "plugins": [
       "expo-router",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "L'application accède à vos photos pour choisir un avatar.",
+          "cameraPermission": "L'application utilise la caméra pour prendre votre avatar."
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#208AEF",
