@@ -46,7 +46,7 @@ function MainLayout() {
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="login" options={{ title: "Connexion" }} />
       <Stack.Screen name="signup" options={{ title: "Créer un compte" }} />
-      <Stack.Screen name="(auth)/coffres" options={{ title: "Coffres" }} />
+      <Stack.Screen name="(auth)" options={{ headerShown: false }} />
     </Stack>
   );
 }
