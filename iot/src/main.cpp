@@ -4,6 +4,7 @@
 #include "hardware/leds.h"
 #include "hardware/servo.h"
 #include "hardware/matrix.h"
+#include "hardware/sensors.h"
 
 void setup() {
     Serial.begin(9600);
@@ -12,10 +13,12 @@ void setup() {
     servoInit();
     displayInit();
     matrixInit();
+    sensorsInit();
 }
 
 void loop() {
     buttonsUpdate();
     servoUpdate();
     matrixUpdate();
+    sensorsUpdate();
 }

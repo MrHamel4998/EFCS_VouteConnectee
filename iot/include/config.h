@@ -29,3 +29,9 @@
 #define MATRIX_BRIGHTNESS 20
 #define MATRIX_BLINK_INTERVAL 300
 #define MATRIX_BLINK_COUNT 3
+
+// Capteurs de distance et de température
+#define DHT_PIN 0
+#define DHT_READ_INTERVAL 2000
+#define DHT_TYPE DHT22
+#define PIR_PIN 0
