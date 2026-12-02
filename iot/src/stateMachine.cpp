@@ -33,26 +33,29 @@ void stateMachineInit()
     badgeManagerInit();
 }
 
-
 void stateMachineUpdate()
 {
     switch (currentState)
     {
-        case NON_ENREGISTRE:
-            // TODO
-            break;
+    case NON_ENREGISTRE:
+        // TODO
+        break;
 
-        case OUVERT:
-            // TODO
-            break;
+    case OUVERT:
+        if (buttonAPressed)
+        {
+            closeServo();
+            changeState(FERME);
+        }
+        break;
 
-        case FERME:
-            // TODO
-            break;
+    case FERME:
+        // TODO
+        break;
 
-        case SAISIE_CODE:
-            // TODO
-            break;
+    case SAISIE_CODE:
+        // TODO
+        break;
     }
 }
 
@@ -73,22 +76,26 @@ void changeState(CoffreState newState)
     switch (currentState)
     {
     case NON_ENREGISTRE:
+        Serial.println("État : NON_ENREGISTRE");
         ledsAllOff();
         displayShowBlank();
         matrixClear();
         break;
 
     case OUVERT:
+        Serial.println("État : OUVERT");
         displayClear();
         matrixClear();
         break;
 
     case FERME:
+        Serial.println("État : FERME");
         displayClear();
         matrixSetColor(255, 0, 0);
         break;
 
     case SAISIE_CODE:
+        Serial.println("État : SAISIE_CODE");
         matrixSetColor(0, 255, 0);
         beginCodeEntry(safeCode);
         break;
