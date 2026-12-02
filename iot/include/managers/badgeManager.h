@@ -12,6 +12,7 @@ enum BadgeResult
 void badgeManagerInit();
 
 void beginBadgeValidation(String uid);
+bool isBadgeValidationActive();
 void setBadgeValidationResult(BadgeResult result);
 BadgeResult getBadgeValidationResult();
 

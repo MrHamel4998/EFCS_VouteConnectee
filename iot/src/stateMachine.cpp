@@ -11,19 +11,18 @@
 #include "hardware/matrix.h"
 #include "hardware/nfc.h"
 
-static CoffreState currentState = NON_ENREGISTRE;
+CoffreState currentState = NON_ENREGISTRE;
 
-static String safeCode = "";
+String safeCode = "";
 
-static bool badgeValidationPending = false;
-static String pendingBadgeUid = "";
+bool badgeValidationPending = false;
+unsigned long badgeAcceptedTime = 0;
 
 void stateMachineInit()
 {
     safeCode = "";
 
     badgeValidationPending = false;
-    pendingBadgeUid = "";
 
     ledsAllOff();
     displayShowBlank();
@@ -50,7 +49,49 @@ void stateMachineUpdate()
         break;
 
     case FERME:
-        // TODO
+        if (badgeValidationPending)
+        {
+            unsigned long duration = MATRIX_BLINK_INTERVAL * MATRIX_BLINK_COUNT * 2;
+
+            if (millis() - badgeAcceptedTime >= duration)
+            {
+                badgeValidationPending = false;
+                changeState(SAISIE_CODE);
+            }
+
+            break;
+        }
+
+        if (!isBadgeValidationActive() && readNfcUid())
+        {
+            String uid = getNfcUid();
+            beginBadgeValidation(uid);
+        }
+
+        switch (getBadgeValidationResult())
+        {
+        case BADGE_PENDING:
+            break;
+
+        case BADGE_AUTHORIZED:
+            matrixSuccess();
+            badgeValidationPending = true;
+            badgeAcceptedTime = millis();
+            resetBadgeValidation();
+            break;
+
+        case BADGE_UNKNOWN:
+            matrixError();
+            // TODO: Enregistrer le badge inconnu dans Firestore
+            resetBadgeValidation();
+            break;
+
+        case BADGE_REFUSED:
+            matrixError();
+            // TODO: Enregistrer le badge refusé dans Firestore
+            resetBadgeValidation();
+            break;
+        }
         break;
 
     case SAISIE_CODE:
@@ -73,29 +114,40 @@ void changeState(CoffreState newState)
 
     currentState = newState;
 
+    ledsAllOff();
+
     switch (currentState)
     {
     case NON_ENREGISTRE:
         Serial.println("État : NON_ENREGISTRE");
-        ledsAllOff();
+        turnOnLed(PIN_LED_GREEN);
         displayShowBlank();
         matrixClear();
         break;
 
     case OUVERT:
         Serial.println("État : OUVERT");
+        turnOnLed(PIN_LED_GREEN);
+        turnOnLed(PIN_LED_BLUE);
+
         displayClear();
         matrixClear();
         break;
 
     case FERME:
         Serial.println("État : FERME");
+        turnOnLed(PIN_LED_RED);
+        turnOnLed(PIN_LED_BLUE);
+
         displayClear();
         matrixSetColor(255, 0, 0);
         break;
 
     case SAISIE_CODE:
         Serial.println("État : SAISIE_CODE");
+        turnOnLed(PIN_LED_RED);
+        turnOnLed(PIN_LED_BLUE);
+
         matrixSetColor(0, 255, 0);
         beginCodeEntry(safeCode);
         break;

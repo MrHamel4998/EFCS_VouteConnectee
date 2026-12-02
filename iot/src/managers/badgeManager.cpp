@@ -20,7 +20,12 @@ void beginBadgeValidation(String uid)
     currentBadgeUid = uid;
     validationResult = BADGE_PENDING;
 
-    // #TODO: Validation avec Firestore
+    // TODO: Validation avec Firestore
+}
+
+bool isBadgeValidationActive()
+{
+    return validationResult == BADGE_PENDING && currentBadgeUid.length() > 0;
 }
 
 void setBadgeValidationResult(BadgeResult result)
