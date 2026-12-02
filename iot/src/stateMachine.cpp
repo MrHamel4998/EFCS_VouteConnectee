@@ -21,6 +21,7 @@ bool badgeErrorPending = false;
 
 void stateMachineInit()
 {
+    currentState = NON_ENREGISTRE;
     safeCode = "";
 
     badgeValidationPending = false;
@@ -40,13 +41,14 @@ void stateMachineUpdate()
     switch (currentState)
     {
     case NON_ENREGISTRE:
-        // TODO
+        // Rien à updater dans cet état, on attend la configuration du coffre
         break;
 
     case OUVERT:
         if (buttonAPressed)
         {
             servoClose();
+            // TODO: Enregistrer FERMETURE dans Firestore
             changeState(FERME);
         }
         break;
