@@ -4,4 +4,4 @@ void sensorsInit();
 void sensorsUpdate();
 
 float getTemperature();
-bool isMotionDetected();
+bool motionDetected();
