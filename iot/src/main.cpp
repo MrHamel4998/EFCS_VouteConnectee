@@ -5,6 +5,7 @@
 #include "hardware/servo.h"
 #include "hardware/matrix.h"
 #include "hardware/sensors.h"
+#include "hardware/nfc.h"
 
 void setup() {
     Serial.begin(9600);
@@ -14,6 +15,7 @@ void setup() {
     displayInit();
     matrixInit();
     sensorsInit();
+    nfcInit();
 }
 
 void loop() {

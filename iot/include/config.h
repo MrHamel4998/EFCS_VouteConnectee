@@ -35,3 +35,7 @@
 #define DHT_READ_INTERVAL 2000
 #define DHT_TYPE DHT22
 #define PIR_PIN 0
+
+// NFC
+#define NFC_SDA_PIN 21
+#define NFC_SCL_PIN 22
