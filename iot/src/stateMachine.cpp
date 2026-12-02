@@ -15,14 +15,17 @@ CoffreState currentState = NON_ENREGISTRE;
 
 String safeCode = "";
 
+bool codeErrorPending = false;
 bool badgeValidationPending = false;
-unsigned long badgeAcceptedTime = 0;
+bool badgeErrorPending = false;
 
 void stateMachineInit()
 {
     safeCode = "";
 
     badgeValidationPending = false;
+    codeErrorPending = false;
+    badgeErrorPending = false;
 
     ledsAllOff();
     displayShowBlank();
@@ -43,17 +46,25 @@ void stateMachineUpdate()
     case OUVERT:
         if (buttonAPressed)
         {
-            closeServo();
+            servoClose();
             changeState(FERME);
         }
         break;
 
     case FERME:
+        if (badgeErrorPending)
+        {
+            if (matrixAnimationComplete())
+            {
+                badgeErrorPending = false;
+            }
+
+            break;
+        }
+
         if (badgeValidationPending)
         {
-            unsigned long duration = MATRIX_BLINK_INTERVAL * MATRIX_BLINK_COUNT * 2;
-
-            if (millis() - badgeAcceptedTime >= duration)
+            if (matrixAnimationComplete())
             {
                 badgeValidationPending = false;
                 changeState(SAISIE_CODE);
@@ -76,26 +87,58 @@ void stateMachineUpdate()
         case BADGE_AUTHORIZED:
             matrixSuccess();
             badgeValidationPending = true;
-            badgeAcceptedTime = millis();
             resetBadgeValidation();
             break;
 
         case BADGE_UNKNOWN:
             matrixError();
+            badgeErrorPending = true;
             // TODO: Enregistrer le badge inconnu dans Firestore
             resetBadgeValidation();
             break;
 
         case BADGE_REFUSED:
             matrixError();
+            badgeErrorPending = true;
             // TODO: Enregistrer le badge refusé dans Firestore
             resetBadgeValidation();
             break;
         }
+
         break;
 
     case SAISIE_CODE:
-        // TODO
+        if (codeErrorPending)
+        {
+            if (matrixAnimationComplete())
+            {
+                codeErrorPending = false;
+                changeState(FERME);
+            }
+
+            break;
+        }
+
+        switch (updateCodeEntry())
+        {
+        case CODE_IN_PROGRESS:
+            break;
+
+        case CODE_MATCH:
+            servoOpen();
+            // TODO: Enregistrer OUVERTURE dans Firestore
+            changeState(OUVERT);
+            break;
+        case CODE_MISMATCH:
+            matrixError();
+            // TODO: Enregistrer CODE_ERRONE dans Firestore
+            codeErrorPending = true;
+            break;
+        case CODE_TIMEOUT:
+            changeState(FERME);
+            break;
+        }
+
         break;
     }
 }
@@ -113,6 +156,17 @@ void changeState(CoffreState newState)
     }
 
     currentState = newState;
+
+    if (newState != FERME)
+    {
+        badgeValidationPending = false;
+        badgeErrorPending = false;
+    }
+
+    if (newState != SAISIE_CODE)
+    {
+        codeErrorPending = false;
+    }
 
     ledsAllOff();
 

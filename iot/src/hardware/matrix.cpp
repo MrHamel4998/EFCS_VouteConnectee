@@ -100,3 +100,8 @@ void matrixUpdate()
         }
     }
 }
+
+bool matrixAnimationComplete()
+{
+    return !blinking;
+}
