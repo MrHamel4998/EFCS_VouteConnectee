@@ -1,10 +1,10 @@
-#include "codeManager.h"
+#include "managers/codeManager.h"
 
 #include "hardware/buttons.h"
 #include "hardware/display.h"
 
 const int CODE_LENGTH = 4;
-const unsigned long CODE_TIMEOUT = 5000;
+const unsigned long CODE_TIMEOUT_MS = 5000;
 
 int workingCode[CODE_LENGTH] = {0, 0, 0, 0};
 int currentDigit = 0;
@@ -68,7 +68,7 @@ CodeEntryResult updateCodeEntry()
         return entryResult;
     }
 
-    if (buttonAPressed())
+    if (buttonAPressed)
     {
         workingCode[currentDigit]++;
 
@@ -82,7 +82,7 @@ CodeEntryResult updateCodeEntry()
         displayCodeUpdate(workingCode, currentDigit);
     }
 
-    if (buttonBPressed())
+    if (buttonBPressed)
     {
         lastActivity = millis();
 
@@ -105,10 +105,10 @@ CodeEntryResult updateCodeEntry()
             return entryResult;
         }
 
-        updateDisplayCode(workingCode, currentDigit);
+        displayCodeUpdate(workingCode, currentDigit);
     }
 
-    if (millis() - lastActivity >= CODE_TIMEOUT)
+    if (millis() - lastActivity >= CODE_TIMEOUT_MS)
     {
         entryActive = false;
         entryResult = CODE_TIMEOUT;

@@ -6,6 +6,7 @@
 #include "hardware/matrix.h"
 #include "hardware/sensors.h"
 #include "hardware/nfc.h"
+#include "stateMachine.h"
 
 void setup() {
     Serial.begin(9600);
@@ -16,6 +17,7 @@ void setup() {
     matrixInit();
     sensorsInit();
     nfcInit();
+    stateMachineInit();
 }
 
 void loop() {
@@ -23,4 +25,6 @@ void loop() {
     servoUpdate();
     matrixUpdate();
     sensorsUpdate();
+
+    stateMachineUpdate();
 }

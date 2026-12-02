@@ -26,16 +26,11 @@ void matrixInit()
     matrix.show();
 }
 
-void matrixShowColor(uint16_t color)
-{
-    matrix.fillScreen(color);
-    matrix.show();
-}
-
-void matrixSetColor(uint16_t color)
+void matrixSetColor(uint8_t r, uint8_t g, uint8_t b)
 {
     blinking = false;
-    matrixShowColor(color);
+    matrix.fillScreen(matrix.Color(r, g, b));
+    matrix.show();
 }
 
 void matrixClear()
