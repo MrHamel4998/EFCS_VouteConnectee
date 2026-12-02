@@ -10,6 +10,7 @@ import { doc, setDoc } from "firebase/firestore";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { auth, db } from "@/firebaseConfig";
 import { AuthContextType } from "@/types/auth";
+import { UserProfile } from "@/types/user";
 
 // Clé AsyncStorage de l'avatar, propre à chaque utilisateur, aide AI ici.
 // Prompt : "Comment persister l'avatar (le uri du fichier) dans le AsyncStorage
@@ -66,11 +67,8 @@ export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
 
     // Prénom et nom dans Firestore, avec le uid comme clé primaire
     // https://firebase.google.com/docs/firestore/manage-data/add-data?hl=fr#set_a_document
-    await setDoc(doc(db, "users", credential.user.uid), {
-      firstName,
-      lastName,
-      email,
-    });
+    const profile: UserProfile = { firstName, lastName, email };
+    await setDoc(doc(db, "users", credential.user.uid), profile);
   };
 
   const signout = async () => {
