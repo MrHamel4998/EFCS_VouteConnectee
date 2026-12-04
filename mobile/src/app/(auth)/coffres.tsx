@@ -1,8 +1,8 @@
 import { useCallback, useState } from "react";
 // RefreshControl : https://reactnative.dev/docs/refreshcontrol
-import { View, Text, FlatList, ActivityIndicator, RefreshControl, StyleSheet } from "react-native";
+import { View, Text, FlatList, ActivityIndicator, RefreshControl, StyleSheet, TouchableOpacity } from "react-native";
 // useFocusEffect : https://docs.expo.dev/router/reference/hooks/#usefocuseffect
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, router } from "expo-router";
 import CoffreCard from "@/components/CoffreCard";
 import { getResumesCoffres } from "@/api/coffre/resumeCoffreApi";
 import { CoffreResume } from "@/types/coffre";
@@ -58,6 +58,9 @@ export default function Coffres() {
 
   return (
     <View style={styles.container}>
+      <TouchableOpacity style={styles.ajouter} onPress={() => router.push("/coffre/nouveau")}>
+        <Text style={styles.ajouterTexte}>+ Ajouter un coffre</Text>
+      </TouchableOpacity>
       {/* Rendu conditionnel (&&) : https://react.dev/learn/conditional-rendering */}
       {error && <Text style={styles.error}>{error}</Text>}
 
@@ -81,6 +84,18 @@ export default function Coffres() {
 }
 
 const styles = StyleSheet.create({
+    ajouter: {
+    backgroundColor: "#2563eb",
+    margin: 12,
+    marginBottom: 0,
+    paddingVertical: 12,
+    borderRadius: 6,
+    alignItems: "center",
+  },
+  ajouterTexte: {
+    color: "white",
+    fontWeight: "bold",
+  },
   container: {
     flex: 1,
     backgroundColor: "#eee",

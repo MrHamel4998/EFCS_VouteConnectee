@@ -38,3 +38,12 @@ export interface CoffreResume {
   etat: EtatCoffre;
   derniereMesure: Mesure | null;
 }
+
+// Les valeurs du formulaire d'un coffre, telles que saisies (des textes)
+export interface CoffreFormValues {
+  id: string;
+  nom: string;
+  code: string;
+  tempMin: string;
+  tempMax: string;
+}
