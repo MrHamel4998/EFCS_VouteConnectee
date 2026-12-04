@@ -4,7 +4,7 @@ import { useCallback, useState } from "react";
 // RefreshControl : https://reactnative.dev/docs/refreshcontrol
 import { View, Text, ScrollView, ActivityIndicator, RefreshControl, StyleSheet } from "react-native";
 // useFocusEffect : https://docs.expo.dev/router/reference/hooks/#usefocuseffect
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import BadgeCard from "@/components/BadgeCard";
 import BadgeInconnuCard from "@/components/BadgeInconnuCard";
 import { getDonneesBadges } from "@/api/badge/resumeBadgeApi";
@@ -79,7 +79,13 @@ export default function Badges() {
           Aucun badge inconnu. Présente une nouvelle carte à un coffre fermé pour la voir apparaître ici.
         </Text>
       ) : (
-        donnees.inconnus.map((inconnu) => <BadgeInconnuCard key={inconnu.uid} badge={inconnu} />)
+        donnees.inconnus.map((inconnu) => (
+          <BadgeInconnuCard
+            key={inconnu.uid}
+            badge={inconnu}
+            onAssigner={() => router.push({ pathname: "/badge/[uid]", params: { uid: inconnu.uid } })}
+          />
+        ))
       )}
 
       <Text style={styles.titreSection}>Badges enregistrés ({donnees.badges.length})</Text>
@@ -87,7 +93,12 @@ export default function Badges() {
         <Text style={styles.empty}>Aucun badge enregistré.</Text>
       ) : (
         donnees.badges.map((badge) => (
-          <BadgeCard key={badge.uid} badge={badge} nomsCoffres={badge.coffres.map(nomCoffre)} />
+          <BadgeCard
+            key={badge.uid}
+            badge={badge}
+            nomsCoffres={badge.coffres.map(nomCoffre)}
+            onPress={() => router.push({ pathname: "/badge/[uid]", params: { uid: badge.uid } })}
+          />
         ))
       )}
     </ScrollView>
