@@ -49,6 +49,7 @@ function MainLayout() {
       <Stack.Screen name="coffre/nouveau" options={{ title: "Ajouter un coffre" }} />
       <Stack.Screen name="coffre/[id]/index" options={{ title: "Détails du coffre" }} />
       <Stack.Screen name="coffre/[id]/modifier" options={{ title: "Modifier le coffre" }} />
+      <Stack.Screen name="badge/[uid]" options={{ title: "Badge" }} />
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
     </Stack>
   );
