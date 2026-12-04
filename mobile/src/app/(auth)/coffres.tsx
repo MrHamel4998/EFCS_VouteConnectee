@@ -68,7 +68,14 @@ export default function Coffres() {
       <FlatList
         data={resumes}
         keyExtractor={(item) => item.coffre.id}
-        renderItem={({ item }) => <CoffreCard resume={item} />}
+        renderItem={({ item }) => (
+          <CoffreCard
+            resume={item}
+            onPress={() =>
+              router.push({ pathname: "/coffre/[id]", params: { id: item.coffre.id } })
+            }
+          />
+        )}
         contentContainerStyle={styles.list}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
         ListEmptyComponent={
