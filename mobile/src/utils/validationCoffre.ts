@@ -1,4 +1,4 @@
-import { CoffreFormValues, CoffreInput } from "@/types/coffre";
+import { Coffre, CoffreFormValues, CoffreInput } from "@/types/coffre";
 
 // Convertit un texte saisi en nombre ("21,5" est accepté). null si ce n'est pas un nombre.
 // Number.isFinite : https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/Number/isFinite
@@ -50,5 +50,16 @@ export function versCoffreInput(values: CoffreFormValues): CoffreInput {
     code: values.code.trim(),
     tempMin: lireNombre(values.tempMin) ?? 0,
     tempMax: lireNombre(values.tempMax) ?? 0,
+  };
+}
+
+// Coffre existant -> valeurs du formulaire (pour la modification)
+export function versFormValues(coffre: Coffre): CoffreFormValues {
+  return {
+    id: coffre.id,
+    nom: coffre.nom,
+    code: coffre.code,
+    tempMin: String(coffre.tempMin),
+    tempMax: String(coffre.tempMax),
   };
 }
