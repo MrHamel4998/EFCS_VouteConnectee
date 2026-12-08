@@ -9,7 +9,7 @@ Adafruit_NeoMatrix matrix(
     8, 8, MATRIX_PIN,
     NEO_MATRIX_TOP + NEO_MATRIX_LEFT + NEO_MATRIX_ROWS +
         NEO_MATRIX_PROGRESSIVE,
-    NEO_BGR + NEO_KHZ800);
+    NEO_GRB + NEO_KHZ800);
 
 unsigned long lastBlink = 0;
 int completedBlinks = 0;
@@ -51,7 +51,7 @@ void matrixStartBlink(uint16_t color)
 
     lastBlink = millis();
 
-    matrix.fill(blinkColor);
+    matrix.fillScreen(blinkColor);
     matrix.show();
 }
 
@@ -76,27 +76,25 @@ void matrixUpdate()
     {
         lastBlink = millis();
 
-        blinkOn = !blinkOn;
-
         if (blinkOn)
-        {
-            matrix.fill(blinkColor);
-            matrix.show();
-        }
-        else
         {
             matrix.clear();
             matrix.show();
 
+            blinkOn = false;
             completedBlinks++;
-
-            if (completedBlinks >= MATRIX_BLINK_COUNT)
-            {
-                blinking = false;
-
-                matrix.fill(blinkColor);
-                matrix.show();
-            }
+        }
+        else if (completedBlinks >= MATRIX_BLINK_COUNT)
+        {
+            blinking = false;
+            matrix.fillScreen(blinkColor);
+            matrix.show();
+        }
+        else
+        {
+            blinkOn = true;
+            matrix.fillScreen(blinkColor);
+            matrix.show();
         }
     }
 }

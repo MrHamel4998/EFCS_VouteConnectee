@@ -29,11 +29,12 @@ void stateMachineInit()
     badgeErrorPending = false;
 
     ledsAllOff();
-    displayShowBlank();
     matrixClear();
 
     codeManagerInit();
     badgeManagerInit();
+
+    displayShowBlank();
 }
 
 void stateMachineUpdate()
@@ -79,6 +80,7 @@ void stateMachineUpdate()
         {
             String uid = getNfcUid();
             beginBadgeValidation(uid);
+            clearNfcUid();
         }
 
         switch (getBadgeValidationResult())

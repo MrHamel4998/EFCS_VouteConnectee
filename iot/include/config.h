@@ -9,7 +9,7 @@
 // ESP32 5V ---> Fil rouge (+)
 // ESP32 GND ---> Fil brun (-)
 #define SERVO_PIN 13
-#define SERVO_DURATION 333
+#define SERVO_DURATION 330
 #define SERVO_STOP_ANGLE 90
 #define SERVO_OPEN_ANGLE 0
 #define SERVO_CLOSE_ANGLE 180
@@ -20,8 +20,8 @@
 #define BRIGHTNESS 20
 
 // Boutons
-#define BUTTON_A_PIN 0
-#define BUTTON_B_PIN 0
+#define BUTTON_A_PIN 16
+#define BUTTON_B_PIN 17
 #define BUTTON_DEBOUNCE_TIME 30
 
 // Matrix 8x8 WS2812B
@@ -31,7 +31,7 @@
 #define MATRIX_BLINK_COUNT 3
 
 // Capteurs de distance et de température
-#define DHT_PIN 0
+#define DHT_PIN 18
 #define DHT_READ_INTERVAL 2000
 #define DHT_TYPE DHT22
 #define PIR_PIN 19
