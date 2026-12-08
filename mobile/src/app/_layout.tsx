@@ -46,6 +46,10 @@ function MainLayout() {
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="login" options={{ title: "Connexion" }} />
       <Stack.Screen name="signup" options={{ title: "Créer un compte" }} />
+      <Stack.Screen name="coffre/nouveau" options={{ title: "Ajouter un coffre" }} />
+      <Stack.Screen name="coffre/[id]/index" options={{ title: "Détails du coffre" }} />
+      <Stack.Screen name="coffre/[id]/modifier" options={{ title: "Modifier le coffre" }} />
+      <Stack.Screen name="badge/[uid]" options={{ title: "Badge" }} />
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
     </Stack>
   );
