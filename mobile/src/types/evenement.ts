@@ -1,5 +1,7 @@
 // Timestamp : https://firebase.google.com/docs/reference/js/firestore_.timestamp
 import { Timestamp } from "firebase/firestore";
+import { Coffre } from "@/types/coffre";
+import { Badge } from "@/types/badge";
 
 // Les 7 types d'événements écrits par le montage
 export type TypeEvenement =
@@ -26,4 +28,17 @@ export interface Evenement {
   coffre: string;
   badge: string | null;
   horodatage: Date;
+}
+
+// Les filtres du Journal (null = tous)
+export interface FiltresJournal {
+  coffre: string | null;
+  type: TypeEvenement | null;
+}
+
+// Tout ce qu'affiche le Journal : les événements, et les coffres et badges pour retrouver les noms
+export interface DonneesJournal {
+  evenements: Evenement[];
+  coffres: Coffre[];
+  badges: Badge[];
 }
