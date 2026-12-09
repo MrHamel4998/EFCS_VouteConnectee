@@ -18,6 +18,34 @@ bool motionEvent = false;
 bool temperatureAlert = false;
 bool temperatureAlertPending = false;
 
+static void updateTemperatureAlert(float reading)
+{
+    bool limitsConfigured = temperatureMin != 0 || temperatureMax != 0;
+    bool outsideLimits = reading < temperatureMin || reading > temperatureMax;
+
+    if (limitsConfigured && outsideLimits && !temperatureAlert)
+    {
+        temperatureAlert = true;
+        temperatureAlertPending = true;
+        Serial.printf(
+            "Alerte temperature: %.1f C (limites %.1f-%.1f C).\n",
+            reading,
+            temperatureMin,
+            temperatureMax);
+        startTemperatureAlert();
+    }
+    else if ((!limitsConfigured || !outsideLimits) && temperatureAlert)
+    {
+        temperatureAlert = false;
+        Serial.printf(
+            "Alerte temperature terminee: %.1f C (limites %.1f-%.1f C).\n",
+            reading,
+            temperatureMin,
+            temperatureMax);
+        stopTemperatureAlert();
+    }
+}
+
 void sensorsInit()
 {
     pinMode(DHT_PIN, INPUT);
@@ -43,22 +71,7 @@ void sensorsUpdate()
         else
         {
             temperature = reading;
-
-            // Vérification des limites de température
-            bool limitsConfigured = temperatureMin != 0 || temperatureMax != 0;
-            bool outsideLimits = temperature < temperatureMin || temperature > temperatureMax;
-
-            if (limitsConfigured && outsideLimits && !temperatureAlert)
-            {
-                temperatureAlert = true;
-                temperatureAlertPending = true;
-                startTemperatureAlert();
-            }
-            else if ((!limitsConfigured || !outsideLimits) && temperatureAlert)
-            {
-                temperatureAlert = false;
-                stopTemperatureAlert();
-            }
+            updateTemperatureAlert(temperature);
         }
     }
 
@@ -91,8 +104,27 @@ bool motionDetected()
 
 void setTemperatureLimits(float min, float max)
 {
+    if (min > max)
+    {
+        Serial.printf(
+            "Limites de temperature invalides: min %.1f > max %.1f.\n",
+            min,
+            max);
+        return;
+    }
+
     temperatureMin = min;
     temperatureMax = max;
+
+    Serial.printf(
+        "Limites de temperature configurees: %.1f-%.1f C.\n",
+        temperatureMin,
+        temperatureMax);
+
+    if (!isnan(temperature))
+    {
+        updateTemperatureAlert(temperature);
+    }
 }
 
 bool isTemperatureAlert()

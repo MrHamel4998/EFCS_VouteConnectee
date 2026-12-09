@@ -97,6 +97,33 @@ static void sendNextEvent()
     }
 }
 
+// https://firebase.google.com/docs/firestore/query-data/get-data?hl=fr
+static bool readTemperatureLimit(FirebaseJson &response, const char *fieldName, int &value)
+{
+    FirebaseJsonData result;
+    String path = "fields/";
+    path += fieldName;
+    path += "/integerValue";
+
+    if (response.get(result, path) && result.success)
+    {
+        value = result.intValue;
+        return true;
+    }
+
+    path = "fields/";
+    path += fieldName;
+    path += "/doubleValue";
+
+    if (response.get(result, path) && result.success)
+    {
+        value = static_cast<int>(result.doubleValue);
+        return true;
+    }
+
+    return false;
+}
+
 void firestoreServiceUpdate(bool isReady)
 {
 
@@ -173,29 +200,26 @@ void readSafeConfiguration()
 
         FirebaseJsonData result;
 
-        response.get(result, "fields/code/stringValue");
-        if (!result.success)
+        if (!response.get(result, "fields/code/stringValue") || !result.success)
         {
             Serial.println("Erreur : champ code absent de la configuration Firestore.");
             return;
         }
         String code = result.stringValue;
 
-        response.get(result, "fields/tempMin/doubleValue");
-        if (!result.success)
+        int tempMin;
+        if (!readTemperatureLimit(response, "tempMin", tempMin))
         {
-            Serial.println("Erreur : champ tempMin absent de la configuration Firestore.");
+            Serial.println("Erreur : champ tempMin absent ou invalide dans la configuration Firestore.");
             return;
         }
-        float tempMin = result.doubleValue;
 
-        response.get(result, "fields/tempMax/doubleValue");
-        if (!result.success)
+        int tempMax;
+        if (!readTemperatureLimit(response, "tempMax", tempMax))
         {
-            Serial.println("Erreur : champ tempMax absent de la configuration Firestore.");
+            Serial.println("Erreur : champ tempMax absent ou invalide dans la configuration Firestore.");
             return;
         }
-        float tempMax = result.doubleValue;
 
         if (response.get(result, "updateTime") && result.success)
         {
@@ -255,7 +279,15 @@ void validateBadge(String uid)
 
     FirebaseJsonData result;
 
-    response.get(result, "fields/actif/booleanValue");
+    if (!response.get(result, "fields/actif/booleanValue") ||
+        !result.success ||
+        result.typeNum != FirebaseJson::JSON_BOOL)
+    {
+        setBadgeValidationResult(BADGE_UNKNOWN);
+        Serial.println("Erreur : champ actif absent ou invalide dans le badge Firestore.");
+        return;
+    }
+
     bool isActive = result.boolValue;
 
     if (!isActive)
@@ -269,7 +301,7 @@ void validateBadge(String uid)
     if (!response.get(result, "fields/coffres/arrayValue/values") ||
         !result.getArray(coffreArray))
     {
-        setBadgeValidationResult(BADGE_REFUSED);
+        setBadgeValidationResult(BADGE_UNKNOWN);
         Serial.println("Badge refusé : liste des coffres invalide.");
         return;
     }
@@ -280,9 +312,38 @@ void validateBadge(String uid)
     {
         FirebaseJsonData coffre;
 
-        coffreArray.get(coffre, i);
+        if (!coffreArray.get(coffre, i) || !coffre.success)
+        {
+            continue;
+        }
 
-        if (coffre.stringValue == ID_COFFRE)
+        String coffreId;
+
+        if (coffre.typeNum == FirebaseJson::JSON_STRING)
+        {
+            coffreId = coffre.stringValue;
+        }
+        else if (coffre.typeNum == FirebaseJson::JSON_OBJECT)
+        {
+            FirebaseJson coffreObject;
+            FirebaseJsonData coffreIdResult;
+
+            if (!coffre.getJSON(coffreObject) ||
+                !coffreObject.get(coffreIdResult, "stringValue") ||
+                !coffreIdResult.success ||
+                coffreIdResult.typeNum != FirebaseJson::JSON_STRING)
+            {
+                continue;
+            }
+
+            coffreId = coffreIdResult.stringValue;
+        }
+        else
+        {
+            continue;
+        }
+
+        if (coffreId == ID_COFFRE)
         {
             hasAccess = true;
             break;
