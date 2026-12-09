@@ -105,7 +105,7 @@ void firestoreServiceUpdate(bool isReady)
         logEvent("TEMP_ALERTE");
     }
 
-    if (!isReady || !Firebase.ready())
+    if (!isReady || !firebaseServiceReady())
     {
         return;
     }

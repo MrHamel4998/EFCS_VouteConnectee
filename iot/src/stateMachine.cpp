@@ -10,6 +10,7 @@
 #include "hardware/buttons.h"
 #include "hardware/matrix.h"
 #include "hardware/nfc.h"
+#include "hardware/sensors.h"
 
 #include "services/firestoreService.h"
 
