@@ -3,18 +3,19 @@
 #include "config.h"
 
 const unsigned long BLINK_INTERVAL = 500;
-const int ALERT_BLINK_COUNT = 10;
+const int MOTION_BLINK_COUNT = 10;
 
+bool temperatureAlertActive = false;
 bool motionAlertActive = false;
 bool alertBlinkActive = false;
 bool redLedRequested = false;
 
 bool redLedState = false;
-int completedAlertBlinks = 0;
+int completedMotionBlinks = 0;
 
 unsigned long lastBlinkTime = 0;
 
-static void startAlertBlink()
+static void beginAlertBlink()
 {
     if (alertBlinkActive)
     {
@@ -22,11 +23,17 @@ static void startAlertBlink()
     }
 
     alertBlinkActive = true;
-    completedAlertBlinks = 0;
     redLedState = true;
     lastBlinkTime = millis();
 
     digitalWrite(PIN_LED_RED, HIGH);
+}
+
+static void finishAlertBlink()
+{
+    alertBlinkActive = false;
+    redLedState = false;
+    digitalWrite(PIN_LED_RED, redLedRequested ? HIGH : LOW);
 }
 
 void ledsInit()
@@ -81,18 +88,40 @@ void ledsAllOff()
 
 void startTemperatureAlert()
 {
-    startAlertBlink();
+    temperatureAlertActive = true;
+    beginAlertBlink();
+}
+
+void stopTemperatureAlert()
+{
+    temperatureAlertActive = false;
+
+    if (!motionAlertActive)
+    {
+        finishAlertBlink();
+    }
 }
 
 void startMotionAlert()
 {
+    if (alertBlinkActive)
+    {
+        return;
+    }
+
     motionAlertActive = true;
-    startAlertBlink();
+    completedMotionBlinks = 0;
+    beginAlertBlink();
 }
 
 bool isMotionAlertActive()
 {
     return motionAlertActive;
+}
+
+bool isAlertBlinking()
+{
+    return alertBlinkActive;
 }
 
 void ledsUpdate()
@@ -113,13 +142,20 @@ void ledsUpdate()
     {
         redLedState = false;
         digitalWrite(PIN_LED_RED, LOW);
-        completedAlertBlinks++;
 
-        if (completedAlertBlinks >= ALERT_BLINK_COUNT)
+        if (motionAlertActive)
         {
-            alertBlinkActive = false;
-            motionAlertActive = false;
-            digitalWrite(PIN_LED_RED, redLedRequested ? HIGH : LOW);
+            completedMotionBlinks++;
+
+            if (completedMotionBlinks >= MOTION_BLINK_COUNT)
+            {
+                motionAlertActive = false;
+            }
+        }
+
+        if (!temperatureAlertActive && !motionAlertActive)
+        {
+            finishAlertBlink();
         }
     }
     else

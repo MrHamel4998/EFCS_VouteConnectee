@@ -6,7 +6,6 @@
 #include "services/wifiService.h"
 #include "secrets.h"
 #include "hardware/sensors.h"
-#include "hardware/leds.h"
 #include "managers/badgeManager.h"
 #include "stateMachine.h"
 
@@ -29,6 +28,7 @@ unsigned long lastFirestoreRequestTime = 0;
 bool hasAttemptedRequest = false;
 unsigned long lastConfigurationReadTime = 0;
 bool hasAttemptedConfigurationRead = false;
+String lastConfigurationUpdateTime = "";
 
 void firestoreServiceInit()
 {
@@ -105,18 +105,12 @@ void firestoreServiceUpdate(bool isReady)
         logEvent("TEMP_ALERTE");
     }
 
-    if (getCurrentState() == FERME && motionDetected())
-    {
-        startMotionAlert();
-        logEvent("MOUVEMENT");
-    }
-
-    if (!isReady || !Firebase.ready() || eventCount == 0)
+    if (!isReady || !Firebase.ready())
     {
         return;
     }
 
-    // Lecture initiale et vérification de la configuration (60s)
+    // Lecture de la température et de la configuration chaque minute.
     if (!hasAttemptedConfigurationRead ||
         millis() - lastConfigurationReadTime >= CONFIGURATION_INTERVAL)
     {
@@ -128,7 +122,6 @@ void firestoreServiceUpdate(bool isReady)
         return;
     }
 
-    // Envoi des événements en attente
     if (eventCount == 0)
     {
         return;
@@ -203,6 +196,17 @@ void readSafeConfiguration()
             return;
         }
         float tempMax = result.doubleValue;
+
+        if (response.get(result, "updateTime") && result.success)
+        {
+            if (lastConfigurationUpdateTime.length() > 0 &&
+                result.stringValue != lastConfigurationUpdateTime)
+            {
+                Serial.println("Nouvelle mise à jour de la configuration détectée.");
+            }
+
+            lastConfigurationUpdateTime = result.stringValue;
+        }
 
         Serial.println("Configuration recue.");
 

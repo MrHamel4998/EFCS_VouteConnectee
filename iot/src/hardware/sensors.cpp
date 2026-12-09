@@ -6,7 +6,7 @@
 
 DHT dht(DHT_PIN, DHT_TYPE);
 
-float temperature = 0.0;
+float temperature = NAN; // Valeur initiale de la température conseillée à NAN dans la documentation du DHT22
 unsigned long lastDHTRead = 0;
 
 float temperatureMin = 0;
@@ -24,6 +24,7 @@ void sensorsInit()
     pinMode(PIR_PIN, INPUT);
 
     dht.begin();
+    lastDHTRead = millis() - DHT_READ_INTERVAL;
 }
 
 void sensorsUpdate()
@@ -42,22 +43,21 @@ void sensorsUpdate()
         else
         {
             temperature = reading;
-        }
 
-        // Vérification des limites de température
-        bool outsideLimits = temperature < temperatureMin || temperature > temperatureMax;
+            // Vérification des limites de température
+            bool limitsConfigured = temperatureMin != 0 || temperatureMax != 0;
+            bool outsideLimits = temperature < temperatureMin || temperature > temperatureMax;
 
-        if (temperatureMin != 0 || temperatureMax != 0)
-        {
-            if (outsideLimits && !temperatureAlert)
+            if (limitsConfigured && outsideLimits && !temperatureAlert)
             {
                 temperatureAlert = true;
                 temperatureAlertPending = true;
                 startTemperatureAlert();
             }
-            else if (!outsideLimits)
+            else if ((!limitsConfigured || !outsideLimits) && temperatureAlert)
             {
                 temperatureAlert = false;
+                stopTemperatureAlert();
             }
         }
     }
@@ -65,7 +65,7 @@ void sensorsUpdate()
     // Détection de mouvement
     bool currentMotionState = digitalRead(PIR_PIN);
 
-    if (currentMotionState == HIGH && lastMotionState == LOW)
+    if (currentMotionState == HIGH && lastMotionState == LOW && !isAlertBlinking())
     {
         motionEvent = true;
     }

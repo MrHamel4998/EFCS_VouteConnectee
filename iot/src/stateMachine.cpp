@@ -43,6 +43,13 @@ void stateMachineInit()
 
 void stateMachineUpdate()
 {
+    bool detectedMotion = motionDetected();
+    if (detectedMotion && currentState == FERME && !isAlertBlinking())
+    {
+        startMotionAlert();
+        logEvent("MOUVEMENT");
+    }
+
     switch (currentState)
     {
     case NON_ENREGISTRE:
@@ -254,19 +261,13 @@ void setSafeConfiguration(String code)
 
 bool isReadyForFirebase()
 {
-
     if (currentState == NON_ENREGISTRE)
     {
         return matrixAnimationComplete() && !isServoMoving();
     }
 
     bool isStableState = currentState == OUVERT || currentState == FERME;
+    bool noPendingOperation = !badgeValidationPending && !badgeErrorPending && !codeErrorPending && !isBadgeValidationActive();
 
-    bool isMatrixReady = matrixAnimationComplete();
-
-    bool isServoReady = !isServoMoving();
-
-    bool noPendingAnimation = !badgeValidationPending && !badgeErrorPending && !codeErrorPending;
-
-    return isStableState && isMatrixReady && isServoReady && noPendingAnimation;
+    return isStableState && matrixAnimationComplete() && !isServoMoving() && noPendingOperation;
 }

@@ -11,6 +11,7 @@
 #include "stateMachine.h"
 #include "services/wifiService.h"
 #include "services/firestoreService.h"
+#include "services/firebaseService.h"
 
 void setup() {
     Serial.begin(9600);
@@ -26,6 +27,8 @@ void setup() {
     stateMachineInit();
 
     wifiServiceInit();
+    firebaseServiceInit();
+    firestoreServiceInit();
 }
 
 void loop() {
