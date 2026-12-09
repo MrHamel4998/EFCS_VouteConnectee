@@ -12,5 +12,4 @@ void initTime();
 bool wifiServiceConnected();
 bool wifiServiceTimeReady();
 
-bool getCurrentTime(struct tm *timeinfo);
 String getCurrentTimestamp();

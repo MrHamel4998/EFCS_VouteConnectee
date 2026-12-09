@@ -50,19 +50,7 @@ bool wifiServiceConnected()
 
 bool wifiServiceTimeReady()
 {
-    struct tm timeinfo;
-    return getCurrentTime(&timeinfo);
-}
-
-bool getCurrentTime(struct tm *timeinfo)
-{
-    if (!wifiServiceTimeReady())
-        return false;
-
-    time_t now = time(nullptr);
-    localtime_r(&now, timeinfo);
-
-    return true;
+    return ntpStarted && time(nullptr) > 0;
 }
 
 String getCurrentTimestamp()
