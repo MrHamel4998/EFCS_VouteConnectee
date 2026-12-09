@@ -19,8 +19,8 @@ Le montage et l'application ne communiquent jamais directement. Chaque collectio
 
 | Membre | Rôle |
 |---|---|
-| Charles H. | IoT, mobile |
-| Thomas Langlois | Mobile, IoT |
+| Charles H. | IoT |
+| Thomas Langlois | Mobile |
 
 ## Dépôt Git
 
@@ -46,19 +46,6 @@ Activer les deux fournisseurs :
 
 - **Adresse courriel/Mot de passe** : les utilisateurs de l'application ;
 - **Anonyme** : le montage.
-
-### Firestore : règles
-
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if request.auth != null;
-    }
-  }
-}
-```
 
 ### Firestore : index composites
 
@@ -162,9 +149,30 @@ Copier `iot/include/secrets.example.h` en `iot/include/secrets.h`, puis remplace
 
 Au démarrage, le coffre est ouvert. Tant que le document `coffres/{ID_COFFRE}` n'existe pas, il reste dans l'état `NON_ENREGISTRE` (afficheur `----`). Une fois le coffre enregistré dans l'application, le montage le découvre à sa mesure suivante (au plus 60 secondes) et la DEL bleue s'allume.
 
+### Structure
+
+```
+iot/
+├── platformio.ini            Configuration PlatformIO (carte esp32doit-devkit-v1)
+├── include/
+│   ├── config.h              Broches et réglages des composants
+│   ├── secrets.example.h     Modèle de secrets.h (valeurs fictives)
+│   ├── stateMachine.h        États du coffre : NON_ENREGISTRE, OUVERT, FERME, SAISIE_CODE
+│   ├── hardware/             Déclarations des composants matériels
+│   ├── managers/             Validation d'un badge et saisie du code
+│   └── services/             Wi-Fi et heure, connexion Firebase, accès à Firestore
+├── src/
+│   ├── main.cpp              setup() et loop() : initialisation et mise à jour de chaque module
+│   ├── stateMachine.cpp      Machine à états du coffre
+│   ├── hardware/             Boutons, DEL, servomoteur, afficheur, matrice, capteurs, NFC
+│   ├── managers/             badgeManager (badge autorisé, inconnu ou refusé), codeManager (saisie avec A et B)
+│   └── services/             wifiService, firebaseService (authentification anonyme), firestoreService (configuration, badges, événements, mesures)
+└── lib/                      Bibliothèques incluses dans le dépôt
+```
+
 ---
 
-## Mobile
+## Mobile (tout le style est fait par IA)
 
 ### Fonctionnalités
 
