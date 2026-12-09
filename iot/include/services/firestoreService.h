@@ -9,3 +9,4 @@ void readSafeConfiguration();
 void validateBadge(String uid);
 
 void logEvent(String type, String badgeUid = "");
+void saveTemperatureMeasurement();

@@ -8,9 +8,15 @@
 FirebaseAuth auth;
 FirebaseConfig config;
 FirebaseData fbdo;
+bool firebaseInitialized = false;
 
 void firebaseServiceInit()
 {
+    if (firebaseInitialized)
+    {
+        return;
+    }
+
     config.api_key = FIREBASE_API_KEY;
     config.token_status_callback = tokenStatusCallback;
 
@@ -31,4 +37,10 @@ void firebaseServiceInit()
 
     Firebase.begin(&config, &auth);
     Firebase.reconnectWiFi(true);
+    firebaseInitialized = true;
+}
+
+bool firebaseServiceReady()
+{
+    return firebaseInitialized && Firebase.ready();
 }

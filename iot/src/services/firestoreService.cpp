@@ -9,6 +9,7 @@
 #include "managers/badgeManager.h"
 #include "stateMachine.h"
 
+
 struct QueuedEvent
 {
     String type;
@@ -27,6 +28,7 @@ unsigned long lastFirestoreRequestTime = 0;
 bool hasAttemptedRequest = false;
 unsigned long lastConfigurationReadTime = 0;
 bool hasAttemptedConfigurationRead = false;
+String lastConfigurationUpdateTime = "";
 
 void firestoreServiceInit()
 {
@@ -97,23 +99,29 @@ static void sendNextEvent()
 
 void firestoreServiceUpdate(bool isReady)
 {
-    if (!isReady || !Firebase.ready() || eventCount == 0)
+
+    if (isTemperatureAlertPending())
+    {
+        logEvent("TEMP_ALERTE");
+    }
+
+    if (!isReady || !firebaseServiceReady())
     {
         return;
     }
 
-    // Lecture initiale et vérification de la configuration (60s)
+    // Lecture de la température et de la configuration chaque minute.
     if (!hasAttemptedConfigurationRead ||
         millis() - lastConfigurationReadTime >= CONFIGURATION_INTERVAL)
     {
         lastConfigurationReadTime = millis();
         hasAttemptedConfigurationRead = true;
 
+        saveTemperatureMeasurement();
         readSafeConfiguration();
         return;
     }
 
-    // Envoi des événements en attente
     if (eventCount == 0)
     {
         return;
@@ -188,6 +196,17 @@ void readSafeConfiguration()
             return;
         }
         float tempMax = result.doubleValue;
+
+        if (response.get(result, "updateTime") && result.success)
+        {
+            if (lastConfigurationUpdateTime.length() > 0 &&
+                result.stringValue != lastConfigurationUpdateTime)
+            {
+                Serial.println("Nouvelle mise à jour de la configuration détectée.");
+            }
+
+            lastConfigurationUpdateTime = result.stringValue;
+        }
 
         Serial.println("Configuration recue.");
 
@@ -279,5 +298,44 @@ void validateBadge(String uid)
     {
         setBadgeValidationResult(BADGE_REFUSED);
         Serial.println("Badge non autorisé pour ce coffre.");
+    }
+}
+
+void saveTemperatureMeasurement()
+{
+    float temperature = getTemperature();
+
+    if (isnan(temperature))
+    {
+        Serial.println("Temperature invalide.");
+        return;
+    }
+
+    String timestamp = getCurrentTimestamp();
+
+    if (timestamp.isEmpty())
+    {
+        Serial.println("Horodatage indisponible.");
+        return;
+    }
+
+    FirebaseJson content;
+
+    content.set("fields/coffre/stringValue", ID_COFFRE);
+    content.set("fields/temperature/doubleValue", temperature);
+    content.set("fields/horodatage/timestampValue", timestamp);
+
+    if (Firebase.Firestore.createDocument(
+            &fbdo,
+            FIREBASE_PROJECT_ID,
+            "",
+            "mesures",
+            content.raw()))
+    {
+        Serial.printf("Temperature enregistree : %.1f C\n", temperature);
+    }
+    else
+    {
+        Serial.printf("Erreur mesure : %s\n", fbdo.errorReason().c_str());
     }
 }

@@ -32,7 +32,7 @@
 
 // Capteurs de distance et de température
 #define DHT_PIN 18
-#define DHT_READ_INTERVAL 2000
+#define DHT_READ_INTERVAL 60000
 #define DHT_TYPE DHT22
 #define PIR_PIN 19
 
