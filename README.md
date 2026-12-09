@@ -1,4 +1,4 @@
-# Voûte connectée
+# Voûte connectée (rédigé par IA)
 
 Épreuve finale – Développement mobile et objets connectés (420-W50-SF).
 
