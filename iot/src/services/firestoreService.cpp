@@ -179,3 +179,72 @@ void readSafeConfiguration()
             fbdo.errorReason().c_str());
     }
 }
+
+void validateBadge(String uid)
+{
+    if (!firebaseServiceReady())
+    {
+        setBadgeValidationResult(BADGE_REFUSED);
+        return;
+    }
+
+    FirebaseJson response;
+
+    String documentPath = "badges/" + uid;
+
+    if (!Firebase.Firestore.getDocument(
+        &fbdo,
+        FIREBASE_PROJECT_ID,
+        "",
+        documentPath.c_str(),
+        "",
+        &response
+    ))
+    {
+        setBadgeValidationResult(BADGE_UNKNOWN);
+
+        Serial.println("Badge introuvable.");
+        return;
+    }
+
+    FirebaseJsonData result;
+
+    response.get(result, "fields/actif/booleanValue");
+    bool isActive = result.boolValue;
+
+    if (!isActive)
+    {
+        setBadgeValidationResult(BADGE_REFUSED);
+        Serial.println("Badge refusé.");
+        return;
+    }
+
+    FirebaseJsonArray coffreArray;
+    response.get(coffreArray, "fields/coffres/arrayValue/values");
+
+    bool hasAccess = false;
+
+    for (size_t i = 0; i < coffreArray.size(); i++)
+    {
+        FirebaseJsonData coffre;
+
+        coffreArray.get(coffre, i);
+
+        if (coffre.stringValue == ID_COFFRE)
+        {
+            hasAccess = true;
+            break;
+        }
+    }
+
+    if (hasAccess)
+    {
+        setBadgeValidationResult(BADGE_AUTHORIZED);
+        Serial.println("Badge autorisé.");
+    }
+    else
+    {
+        setBadgeValidationResult(BADGE_REFUSED);
+        Serial.println("Badge non autorisé pour ce coffre.");
+    }
+}

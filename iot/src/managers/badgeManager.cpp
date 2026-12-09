@@ -1,4 +1,5 @@
 #include "managers/badgeManager.h"
+#include "services/firestoreService.h"
 
 static BadgeResult validationResult = BADGE_PENDING;
 
@@ -20,7 +21,7 @@ void beginBadgeValidation(String uid)
     currentBadgeUid = uid;
     validationResult = BADGE_PENDING;
 
-    // TODO: Validation avec Firestore
+    validateBadge(uid);
 }
 
 bool isBadgeValidationActive()
@@ -31,8 +32,9 @@ bool isBadgeValidationActive()
 void setBadgeValidationResult(BadgeResult result)
 {
     if (validationResult != BADGE_PENDING)
+    {
         return;
-
+    }
     validationResult = result;
 }
 
