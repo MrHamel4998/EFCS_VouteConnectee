@@ -48,3 +48,8 @@ void resetBadgeValidation()
     validationResult = BADGE_PENDING;
     currentBadgeUid = "";
 }
+
+String getCurrentBadgeUid()
+{
+    return currentBadgeUid;
+}

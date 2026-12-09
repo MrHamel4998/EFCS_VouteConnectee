@@ -6,6 +6,7 @@
 #include "services/wifiService.h"
 #include "secrets.h"
 #include "hardware/sensors.h"
+#include "managers/badgeManager.h"
 #include "stateMachine.h"
 
 struct QueuedEvent
@@ -17,17 +18,24 @@ struct QueuedEvent
 
 const int MAX_EVENTS = 10;
 const unsigned long FIRESTORE_REQUEST_INTERVAL = 3000;
+const unsigned long CONFIGURATION_INTERVAL = 60000;
 
-static QueuedEvent eventQueue[MAX_EVENTS];
-static int eventCount = 0;
+QueuedEvent eventQueue[MAX_EVENTS];
+int eventCount = 0;
 
 unsigned long lastFirestoreRequestTime = 0;
 bool hasAttemptedRequest = false;
+unsigned long lastConfigurationReadTime = 0;
+bool hasAttemptedConfigurationRead = false;
 
 void firestoreServiceInit()
 {
     eventCount = 0;
     hasAttemptedRequest = false;
+
+    lastConfigurationReadTime = 0;
+    hasAttemptedConfigurationRead = false;
+
     Serial.println("Service Firestore initialisés.");
 }
 
@@ -94,6 +102,23 @@ void firestoreServiceUpdate(bool isReady)
         return;
     }
 
+    // Lecture initiale et vérification de la configuration (60s)
+    if (!hasAttemptedConfigurationRead ||
+        millis() - lastConfigurationReadTime >= CONFIGURATION_INTERVAL)
+    {
+        lastConfigurationReadTime = millis();
+        hasAttemptedConfigurationRead = true;
+
+        readSafeConfiguration();
+        return;
+    }
+
+    // Envoi des événements en attente
+    if (eventCount == 0)
+    {
+        return;
+    }
+
     if (eventQueue[0].timestamp.isEmpty())
     {
         eventQueue[0].timestamp = getCurrentTimestamp();
@@ -105,7 +130,7 @@ void firestoreServiceUpdate(bool isReady)
         }
     }
 
-    if (hasAttemptedRequest && (millis() - lastFirestoreRequestTime < FIRESTORE_REQUEST_INTERVAL))
+    if (hasAttemptedRequest && millis() - lastFirestoreRequestTime < FIRESTORE_REQUEST_INTERVAL)
     {
         return;
     }
@@ -165,9 +190,6 @@ void readSafeConfiguration()
         float tempMax = result.doubleValue;
 
         Serial.println("Configuration recue.");
-        Serial.println("Code : " + code);
-        Serial.println("Temperature minimale : " + String(tempMin));
-        Serial.println("Temperature maximale : " + String(tempMax));
 
         setTemperatureLimits(tempMin, tempMax);
         setSafeConfiguration(code);
@@ -193,17 +215,22 @@ void validateBadge(String uid)
     String documentPath = "badges/" + uid;
 
     if (!Firebase.Firestore.getDocument(
-        &fbdo,
-        FIREBASE_PROJECT_ID,
-        "",
-        documentPath.c_str(),
-        "",
-        &response
-    ))
+            &fbdo,
+            FIREBASE_PROJECT_ID,
+            "",
+            documentPath.c_str(),
+            ""))
     {
         setBadgeValidationResult(BADGE_UNKNOWN);
 
         Serial.println("Badge introuvable.");
+        return;
+    }
+
+    if (!response.setJsonData(fbdo.payload()))
+    {
+        setBadgeValidationResult(BADGE_UNKNOWN);
+        Serial.println("Erreur : réponse Firestore du badge JSON invalide.");
         return;
     }
 
@@ -220,7 +247,13 @@ void validateBadge(String uid)
     }
 
     FirebaseJsonArray coffreArray;
-    response.get(coffreArray, "fields/coffres/arrayValue/values");
+    if (!response.get(result, "fields/coffres/arrayValue/values") ||
+        !result.getArray(coffreArray))
+    {
+        setBadgeValidationResult(BADGE_REFUSED);
+        Serial.println("Badge refusé : liste des coffres invalide.");
+        return;
+    }
 
     bool hasAccess = false;
 

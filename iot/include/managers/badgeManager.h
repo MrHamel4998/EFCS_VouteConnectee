@@ -17,3 +17,4 @@ void setBadgeValidationResult(BadgeResult result);
 BadgeResult getBadgeValidationResult();
 
 void resetBadgeValidation();
+String getCurrentBadgeUid();
