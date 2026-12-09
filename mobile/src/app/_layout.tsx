@@ -42,7 +42,12 @@ function MainLayout() {
   }
 
   return (
-    <Stack>
+    // Généré par IA (headerTransparent: false).
+    // Prompt : "J'ai encore le problème de en-tête qui cache le input en haut"
+    // Sur iOS 26, sans couleur de fond, l'en-tête natif est transparent (Liquid Glass) et
+    // flotte par-dessus le contenu. Opaque, il pousse le contenu des écrans sous lui.
+    // headerTransparent : https://reactnavigation.org/docs/native-stack-navigator#headertransparent
+    <Stack screenOptions={{ headerTransparent: false }}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
       <Stack.Screen name="login" options={{ title: "Connexion" }} />
       <Stack.Screen name="signup" options={{ title: "Créer un compte" }} />
