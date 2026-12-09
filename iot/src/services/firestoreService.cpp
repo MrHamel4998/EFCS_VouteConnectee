@@ -6,8 +6,10 @@
 #include "services/wifiService.h"
 #include "secrets.h"
 #include "hardware/sensors.h"
+#include "hardware/leds.h"
 #include "managers/badgeManager.h"
 #include "stateMachine.h"
+
 
 struct QueuedEvent
 {
@@ -105,6 +107,7 @@ void firestoreServiceUpdate(bool isReady)
 
     if (getCurrentState() == FERME && motionDetected())
     {
+        startMotionAlert();
         logEvent("MOUVEMENT");
     }
 

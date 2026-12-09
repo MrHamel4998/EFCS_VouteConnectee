@@ -35,6 +35,7 @@ void loop() {
     servoUpdate();
     matrixUpdate();
     sensorsUpdate();
+    ledsUpdate();
 
     stateMachineUpdate();
     firestoreServiceUpdate(isReadyForFirebase());

@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <DHT.h>
 #include "hardware/sensors.h"
+#include "hardware/leds.h"
 #include "config.h"
 
 DHT dht(DHT_PIN, DHT_TYPE);
@@ -52,6 +53,7 @@ void sensorsUpdate()
             {
                 temperatureAlert = true;
                 temperatureAlertPending = true;
+                startTemperatureAlert();
             }
             else if (!outsideLimits)
             {
