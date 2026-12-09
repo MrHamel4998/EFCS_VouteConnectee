@@ -11,9 +11,12 @@
 #include "hardware/matrix.h"
 #include "hardware/nfc.h"
 
+#include "services/firestoreService.h"
+
 CoffreState currentState = NON_ENREGISTRE;
 
 String safeCode = "";
+String acceptedBadgeUid = "";
 
 bool codeErrorPending = false;
 bool badgeValidationPending = false;
@@ -23,6 +26,7 @@ void stateMachineInit()
 {
     currentState = NON_ENREGISTRE;
     safeCode = "";
+    acceptedBadgeUid = "";
 
     badgeValidationPending = false;
     codeErrorPending = false;
@@ -49,7 +53,7 @@ void stateMachineUpdate()
         if (buttonAPressed)
         {
             servoClose();
-            // TODO: Enregistrer FERMETURE dans Firestore
+            logEvent("FERMETURE");
             changeState(FERME);
         }
         break;
@@ -89,22 +93,26 @@ void stateMachineUpdate()
             break;
 
         case BADGE_AUTHORIZED:
+            acceptedBadgeUid = getCurrentBadgeUid();
+
             matrixSuccess();
             badgeValidationPending = true;
             resetBadgeValidation();
             break;
 
         case BADGE_UNKNOWN:
+            logEvent("BADGE_INCONNU", getCurrentBadgeUid());
+
             matrixError();
             badgeErrorPending = true;
-            // TODO: Enregistrer le badge inconnu dans Firestore
             resetBadgeValidation();
             break;
 
         case BADGE_REFUSED:
+            logEvent("BADGE_REFUSE", getCurrentBadgeUid());
+
             matrixError();
             badgeErrorPending = true;
-            // TODO: Enregistrer le badge refusé dans Firestore
             resetBadgeValidation();
             break;
         }
@@ -130,12 +138,16 @@ void stateMachineUpdate()
 
         case CODE_MATCH:
             servoOpen();
-            // TODO: Enregistrer OUVERTURE dans Firestore
+            logEvent("OUVERTURE", acceptedBadgeUid);
+
+            acceptedBadgeUid = "";
             changeState(OUVERT);
             break;
         case CODE_MISMATCH:
+            logEvent("CODE_ERRONE", acceptedBadgeUid);
+
+            acceptedBadgeUid = "";
             matrixError();
-            // TODO: Enregistrer CODE_ERRONE dans Firestore
             codeErrorPending = true;
             break;
         case CODE_TIMEOUT:
@@ -238,4 +250,23 @@ void setSafeConfiguration(String code)
     {
         changeState(OUVERT);
     }
+}
+
+bool isReadyForFirebase()
+{
+
+    if (currentState == NON_ENREGISTRE)
+    {
+        return matrixAnimationComplete() && !isServoMoving();
+    }
+
+    bool isStableState = currentState == OUVERT || currentState == FERME;
+
+    bool isMatrixReady = matrixAnimationComplete();
+
+    bool isServoReady = !isServoMoving();
+
+    bool noPendingAnimation = !badgeValidationPending && !badgeErrorPending && !codeErrorPending;
+
+    return isStableState && isMatrixReady && isServoReady && noPendingAnimation;
 }

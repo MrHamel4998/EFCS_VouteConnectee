@@ -1,4 +1,5 @@
 #include <Arduino.h>
+
 #include "hardware/buttons.h"
 #include "hardware/display.h"
 #include "hardware/leds.h"
@@ -6,10 +7,14 @@
 #include "hardware/matrix.h"
 #include "hardware/sensors.h"
 #include "hardware/nfc.h"
+
 #include "stateMachine.h"
+#include "services/wifiService.h"
+#include "services/firestoreService.h"
 
 void setup() {
     Serial.begin(9600);
+
     buttonsInit();
     ledsInit();
     servoInit();
@@ -17,14 +22,20 @@ void setup() {
     matrixInit();
     sensorsInit();
     nfcInit();
+
     stateMachineInit();
+
+    wifiServiceInit();
 }
 
 void loop() {
+    wifiServiceUpdate();
+
     buttonsUpdate();
     servoUpdate();
     matrixUpdate();
     sensorsUpdate();
 
     stateMachineUpdate();
+    firestoreServiceUpdate(isReadyForFirebase());
 }

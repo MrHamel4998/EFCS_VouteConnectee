@@ -8,6 +8,9 @@ DHT dht(DHT_PIN, DHT_TYPE);
 float temperature = 0.0;
 unsigned long lastDHTRead = 0;
 
+float temperatureMin = 0;
+float temperatureMax = 0;
+
 bool lastMotionState = LOW;
 bool motionEvent = false;
 
@@ -61,4 +64,10 @@ bool motionDetected()
     }
 
     return false;
+}
+
+void setTemperatureLimits(float min, float max)
+{
+    temperatureMin = min;
+    temperatureMax = max;
 }
