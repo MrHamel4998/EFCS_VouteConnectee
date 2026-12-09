@@ -16,3 +16,5 @@ void changeState(CoffreState newState);
 CoffreState getCurrentState();
 
 void setSafeConfiguration(String code);
+
+bool isReadyForFirebase();

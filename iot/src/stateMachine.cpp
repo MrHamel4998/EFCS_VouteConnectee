@@ -239,3 +239,16 @@ void setSafeConfiguration(String code)
         changeState(OUVERT);
     }
 }
+
+bool isReadyForFirebase()
+{
+    bool isStableState = currentState == OUVERT || currentState == FERME;
+
+    bool isMatrixReady = matrixAnimationComplete();
+
+    bool isServoReady = !isServoMoving();
+
+    bool noPendingAnimation = !badgeValidationPending && !badgeErrorPending && !codeErrorPending;
+
+    return isStableState && isMatrixReady && isServoReady && noPendingAnimation;
+}

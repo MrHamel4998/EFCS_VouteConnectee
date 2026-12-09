@@ -7,9 +7,11 @@
 #include "hardware/sensors.h"
 #include "hardware/nfc.h"
 #include "stateMachine.h"
+#include "services/wifiService.h"
 
 void setup() {
     Serial.begin(9600);
+
     buttonsInit();
     ledsInit();
     servoInit();
@@ -17,10 +19,15 @@ void setup() {
     matrixInit();
     sensorsInit();
     nfcInit();
+
     stateMachineInit();
+
+    wifiServiceInit();
 }
 
 void loop() {
+    wifiServiceUpdate();
+
     buttonsUpdate();
     servoUpdate();
     matrixUpdate();
