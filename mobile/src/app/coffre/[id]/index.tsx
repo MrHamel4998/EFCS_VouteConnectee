@@ -84,7 +84,11 @@ export default function DetailCoffre() {
   return (
     <View style={styles.container}>
       {/* refreshControl, ListHeaderComponent, ListEmptyComponent : https://reactnative.dev/docs/flatlist */}
+      {/* Généré par IA (contentInsetAdjustmentBehavior). Prompt : "Dans la vue pour ajouter un coffre
+          on ne voit pas le haut du form caché par le header". iOS : l'en-tête natif est transparent.
+          https://reactnative.dev/docs/scrollview#contentinsetadjustmentbehavior-ios */}
       <FlatList
+        contentInsetAdjustmentBehavior="automatic"
         data={mesures}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (

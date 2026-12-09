@@ -61,10 +61,15 @@ export default function Signup() {
   return (
     // ScrollView : https://reactnative.dev/docs/scrollview
     // keyboardShouldPersistTaps : https://reactnative.dev/docs/scrollview#keyboardshouldpersisttaps
+    // Généré par IA (contentInsetAdjustmentBehavior).
+    // Prompt : "Dans la vue pour ajouter un coffre on ne voit pas le haut du form caché par le header"
+    // iOS : l'en-tête natif est transparent, le contenu doit laisser de l'espace sous lui.
+    // https://reactnative.dev/docs/scrollview#contentinsetadjustmentbehavior-ios
     <ScrollView
       style={styles.container}
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
+      contentInsetAdjustmentBehavior="automatic"
     >
       <Text style={styles.title}>Créer un compte</Text>
 
