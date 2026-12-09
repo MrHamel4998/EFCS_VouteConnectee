@@ -5,6 +5,8 @@
 #include "services/firebaseService.h"
 #include "services/wifiService.h"
 #include "secrets.h"
+#include "hardware/sensors.h"
+#include "stateMachine.h"
 
 struct QueuedEvent
 {
@@ -14,13 +16,18 @@ struct QueuedEvent
 };
 
 const int MAX_EVENTS = 10;
+const unsigned long FIRESTORE_REQUEST_INTERVAL = 3000;
 
 static QueuedEvent eventQueue[MAX_EVENTS];
 static int eventCount = 0;
 
+unsigned long lastFirestoreRequestTime = 0;
+bool hasAttemptedRequest = false;
+
 void firestoreServiceInit()
 {
     eventCount = 0;
+    hasAttemptedRequest = false;
     Serial.println("Service Firestore initialisés.");
 }
 
@@ -40,13 +47,12 @@ void logEvent(String type, String badgeUid)
 
     Serial.printf(
         "Evenement ajoute : %s\n",
-        type.c_str()
-    );
+        type.c_str());
 }
 
 static void sendNextEvent()
 {
-    QueuedEvent& event = eventQueue[0];
+    QueuedEvent &event = eventQueue[0];
 
     FirebaseJson content;
 
@@ -56,16 +62,15 @@ static void sendNextEvent()
 
     if (event.badgeUid.length() > 0)
     {
-        content.set("fields/badge/stringValue",event.badgeUid);
+        content.set("fields/badge/stringValue", event.badgeUid);
     }
 
     if (Firebase.Firestore.createDocument(
-        &fbdo,
-        FIREBASE_PROJECT_ID,
-        "",
-        "evenements",
-        content.raw()
-    ))
+            &fbdo,
+            FIREBASE_PROJECT_ID,
+            "",
+            "evenements",
+            content.raw()))
     {
         Serial.println("Evenement enregistre.");
 
@@ -85,10 +90,92 @@ static void sendNextEvent()
 void firestoreServiceUpdate(bool isReady)
 {
     if (!isReady || !Firebase.ready() || eventCount == 0)
+    {
         return;
+    }
 
     if (eventQueue[0].timestamp.isEmpty())
+    {
+        eventQueue[0].timestamp = getCurrentTimestamp();
+
+        if (eventQueue[0].timestamp.isEmpty())
+        {
+            Serial.println("Impossible de récupérer l'horodatage actuel.");
+            return;
+        }
+    }
+
+    if (hasAttemptedRequest && (millis() - lastFirestoreRequestTime < FIRESTORE_REQUEST_INTERVAL))
+    {
         return;
+    }
+
+    lastFirestoreRequestTime = millis();
+    hasAttemptedRequest = true;
 
     sendNextEvent();
+}
+
+void readSafeConfiguration()
+{
+    if (!firebaseServiceReady())
+    {
+        return;
+    }
+
+    FirebaseJson response;
+
+    if (Firebase.Firestore.getDocument(
+            &fbdo,
+            FIREBASE_PROJECT_ID,
+            "",
+            ("coffres/" + String(ID_COFFRE)).c_str(),
+            ""))
+    {
+        if (!response.setJsonData(fbdo.payload()))
+        {
+            Serial.println("Erreur : réponse Firestore JSON invalide.");
+            return;
+        }
+
+        FirebaseJsonData result;
+
+        response.get(result, "fields/code/stringValue");
+        if (!result.success)
+        {
+            Serial.println("Erreur : champ code absent de la configuration Firestore.");
+            return;
+        }
+        String code = result.stringValue;
+
+        response.get(result, "fields/tempMin/doubleValue");
+        if (!result.success)
+        {
+            Serial.println("Erreur : champ tempMin absent de la configuration Firestore.");
+            return;
+        }
+        float tempMin = result.doubleValue;
+
+        response.get(result, "fields/tempMax/doubleValue");
+        if (!result.success)
+        {
+            Serial.println("Erreur : champ tempMax absent de la configuration Firestore.");
+            return;
+        }
+        float tempMax = result.doubleValue;
+
+        Serial.println("Configuration recue.");
+        Serial.println("Code : " + code);
+        Serial.println("Temperature minimale : " + String(tempMin));
+        Serial.println("Temperature maximale : " + String(tempMax));
+
+        setTemperatureLimits(tempMin, tempMax);
+        setSafeConfiguration(code);
+    }
+    else
+    {
+        Serial.printf(
+            "Erreur de lecture : %s\n",
+            fbdo.errorReason().c_str());
+    }
 }
