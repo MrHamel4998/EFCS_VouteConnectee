@@ -32,3 +32,8 @@ void firebaseServiceInit()
     Firebase.begin(&config, &auth);
     Firebase.reconnectWiFi(true);
 }
+
+bool firebaseServiceReady()
+{
+    return Firebase.ready();
+}

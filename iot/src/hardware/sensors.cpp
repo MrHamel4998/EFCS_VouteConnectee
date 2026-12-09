@@ -14,7 +14,11 @@ float temperatureMax = 0;
 bool lastMotionState = LOW;
 bool motionEvent = false;
 
-void sensorsInit() {
+bool temperatureAlert = false;
+bool temperatureAlertPending = false;
+
+void sensorsInit()
+{
     pinMode(DHT_PIN, INPUT);
     pinMode(PIR_PIN, INPUT);
 
@@ -33,9 +37,26 @@ void sensorsUpdate()
         if (isnan(reading))
         {
             Serial.println("Erreur de lecture du DHT22 !");
-        } else
+        }
+        else
         {
             temperature = reading;
+        }
+
+        // Vérification des limites de température
+        bool outsideLimits = temperature < temperatureMin || temperature > temperatureMax;
+
+        if (temperatureMin != 0 || temperatureMax != 0)
+        {
+            if (outsideLimits && !temperatureAlert)
+            {
+                temperatureAlert = true;
+                temperatureAlertPending = true;
+            }
+            else if (!outsideLimits)
+            {
+                temperatureAlert = false;
+            }
         }
     }
 
@@ -70,4 +91,20 @@ void setTemperatureLimits(float min, float max)
 {
     temperatureMin = min;
     temperatureMax = max;
+}
+
+bool isTemperatureAlert()
+{
+    return temperatureAlert;
+}
+
+bool isTemperatureAlertPending()
+{
+    if (temperatureAlertPending)
+    {
+        temperatureAlertPending = false;
+        return true;
+    }
+
+    return false;
 }
